@@ -1,82 +1,60 @@
-import java.util.Scanner;
+import com.nulabinc.zxcvbn.Strength;
+import com.nulabinc.zxcvbn.Zxcvbn;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class PasswordGenerator {
-    private String password = "";
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final Zxcvbn ZXCVBN = new Zxcvbn();
 
-    private String alphabet = "abcdefghijklmnopqrstuvwxyz";
-    private String characterPool;
-    private String uppercaseAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    private String numbers = "1234567890";
-    private  String specializedCharacters = "!@#$%^&*(),.<>?";
-    private int passwordLength;
+    private static final String LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
+    private static final String UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private static final String NUMBERS = "1234567890";
+    private static final String SPECIAL = "!@#$%^&*(),.<>?";
 
+    public String generatePassword(int passwordLength, boolean includeUpper, boolean includeNumber, boolean includeSpecial) {
+        StringBuilder characterPool = new StringBuilder(LOWERCASE);
+        List<Character> passwordChars = new ArrayList<>();
 
-   public void setCharacterPool(boolean includeUpper, boolean includeNumber, boolean includeSpecial) {
-       characterPool = alphabet;
+        // Always guarantee at least one lowercase letter since it's always enabled
+        passwordChars.add(LOWERCASE.charAt(RANDOM.nextInt(LOWERCASE.length())));
 
-       if(includeUpper){
-           characterPool += uppercaseAlphabet;
-       }
+        if (includeUpper) {
+            characterPool.append(UPPERCASE);
+            passwordChars.add(UPPERCASE.charAt(RANDOM.nextInt(UPPERCASE.length())));
+        }
+        if (includeNumber) {
+            characterPool.append(NUMBERS);
+            passwordChars.add(NUMBERS.charAt(RANDOM.nextInt(NUMBERS.length())));
+        }
+        if (includeSpecial) {
+            characterPool.append(SPECIAL);
+            passwordChars.add(SPECIAL.charAt(RANDOM.nextInt(SPECIAL.length())));
+        }
 
-       if(includeNumber){
-           characterPool += numbers;
-       }
+        if (passwordLength < passwordChars.size()) {
+            throw new IllegalArgumentException("Password length must be at least " + passwordChars.size());
+        }
 
-       if(includeSpecial){
-           characterPool += specializedCharacters;
-       }
+        // Fill the remaining length from the combined pool
+        while (passwordChars.size() < passwordLength) {
+            int randomIndex = RANDOM.nextInt(characterPool.length());
+            passwordChars.add(characterPool.charAt(randomIndex));
+        }
 
+        // Shuffle securely so guaranteed characters aren't stuck at the front
+        Collections.shuffle(passwordChars, RANDOM);
 
-   }
+        StringBuilder password = new StringBuilder(passwordLength);
+        for (char c : passwordChars) {
+            password.append(c);
+        }
+        return password.toString();
+    }
 
-   public String generatePassword(int passwordLength, boolean includeUpper, boolean includeNumber, boolean includeSpecial){
-       password = ""; //Reset the password each time
-
-       if(includeUpper && !uppercaseAlphabet.isEmpty()){
-           int randomIndex = (int) (Math.random() * uppercaseAlphabet.length());
-           password += uppercaseAlphabet.charAt(randomIndex);
-       }
-       if(includeNumber && !numbers.isEmpty()){
-           int randomIndex = (int) (Math.random() * numbers.length());
-           password += numbers.charAt(randomIndex);
-       }
-       if(includeSpecial && !specializedCharacters.isEmpty()){
-           int randomIndex = (int) (Math.random() * specializedCharacters.length());
-           password += specializedCharacters.charAt(randomIndex);
-       }
-
-       for(int i = 0; i < passwordLength; i++){
-           int randomCharacter = (int) (Math.random() * characterPool.length());
-           password += characterPool.charAt(randomCharacter);
-       }
-       return password;
-   }
-
-   public boolean isStrong(String password, boolean includeUpper, boolean includeNumber, boolean includeSpecial) {
-       if(password.length() < 8 || password.length() > 32){
-           return false;
-       }
-
-       boolean hasUpper = false;
-       boolean hasNumber = false;
-       boolean hasSpecial = false;
-
-       // Check for each character in the String password
-       for(char c : password.toCharArray()){
-           if(includeUpper && uppercaseAlphabet.indexOf(c) >= 0){
-               hasUpper = true;
-           }
-           if(includeNumber && numbers.indexOf(c) >= 0){
-               hasNumber = true;
-           }
-           if(includeSpecial && specializedCharacters.indexOf(c) >= 0){
-               hasSpecial = true;
-           }
-       }
-
-       // Return true if all required types are present
-       return (!includeUpper || hasUpper)
-               && (!includeNumber || hasNumber)
-               && (!includeSpecial || hasSpecial);
-
-   }}
+    public Strength evaluateStrength(String password) {
+        return ZXCVBN.measure(password);
+    }
+}
