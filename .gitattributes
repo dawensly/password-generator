@@ -1,5 +1,18 @@
+# GitHub Linguist rules
 documentation/* linguist-documentation
 
 # Ignore generated HTML and JS files (like Javadoc) in language stats
 *.html linguist-detectable=false
 *.js linguist-detectable=false
+
+# Normalize line endings across OSes
+* text=auto
+*.java text eol=lf
+*.md text eol=lf
+
+# Treat images and binaries as binary
+*.png binary
+*.ico binary
+*.jar binary
+*.exe binary
+*.zip binary

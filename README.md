@@ -1,68 +1,76 @@
 # Desktop Password Generator
 
-A small desktop app built in Java with Swing that generates random passwords and gives a quick strength rating for any password you type in.
+A lightweight desktop app built in Java with Swing that generates cryptographically secure passwords and evaluates password strength in real time.
 
-This was an early learning project for core Java and GUI programming. It works, but it is not meant to be a production-grade security tool. See Known Limitations for the specifics.
+Originally started as an early learning project for core Java and GUI programming, **v2.0.0** overhauls the app with cryptographic generation (`SecureRandom`), entropy-based strength analysis (`zxcvbn4j`), a modernized FlatLaf UI with Light/Dark mode, and a standalone Windows executable.
 
 ---
 
-## 🚀 Features
+## Features
+
 **Generate tab**
 * Choose the password length
 * Toggle uppercase letters, numbers, and special characters
-* Strength indicator with a Strong/Weak rating
+* Cryptographically secure generation using `SecureRandom` with guaranteed character-type inclusion and secure shuffling
+* 5-tier strength indicator and estimated offline crack time powered by `zxcvbn4j`
 * One-click copy to the system clipboard
 
 **Check tab**
-* Type in any password to get a Strong/Weak rating with a colored progress bar
+* Type in any password to get a 5-tier strength rating, colored progress bar, and estimated crack time
 
-**Tech Stack & Concepts Mastered**
-* Java
-* Java Swing (UI)
+**UI & Usability**
+* Modern FlatLaf styling with a live Light/Dark mode toggle
+
+**Tech Stack**
+* Java 23
+* Java Swing + [FlatLaf](https://www.formdev.com/flatlaf/)
+* [zxcvbn4j](https://github.com/nulab/zxcvbn4j)
+* `jpackage` (Windows self-contained app-image)
 
 ---
 
-## 📦 How to Run
+## How to Run
 
-### Option 1: Run the Executable (Recommended)
-1. Go to the Releases page of this repository.
-2. Download PasswordGenerator.jar.
-3. With a recent Java runtime installed (Java 11 or newer), double-click the file, or run:
+### Option 1: Windows Executable (Recommended — No Java Required)
+1. Go to the [Releases](../../releases/latest) page of this repository.
+2. Download and extract `PasswordGenerator-v2.0.0-windows.zip`.
+3. Double-click `PasswordGenerator.exe`.
 
-### Option 2: Build from Source
-If you want to view or modify the code:
-1. Clone the repository:
+### Option 2: Cross-Platform JAR (Java 23+)
+1. Download `PasswordGenerator-v2.0.0.jar` from the [Releases](../../releases/latest) page.
+2. Double-click the file, or run:
    ```bash
-   git clone [https://github.com/dawensly/password-generator-desktop.git](https://github.com/dawensly/password-generator-desktop.git)
+   java -jar PasswordGenerator-v2.0.0.jar
+   
+### Option 3: Build from Source
+1. Clone the repo:
+   ```bash
+   git clone [https://github.com/dawensly/password-generator-desktop.git](https://github.com/dawensly/password-generator.git)
+2. Open the project in IntelliJ IDEA with JDK 23. 
+3. Ensure FlatLaf and zxcvbn4j are added to your project dependencies. 
+4. Run Main.java, or build a fat JAR via Build → Build Artifacts.
 
 ## Project Structure
 
-| File | Purpose |
-|------|---------|
-| `Main.java` | Entry point |
-| `UserInterface.java` | Swing UI for both tabs and all event handling |
-| `PasswordGenerator.java` | Password generation and the rule-based strength check |
+| File | Purpose                                               |
+|------|-------------------------------------------------------|
+| `Main.java` | Entry point and FlatLaf initialization                |
+| `UserInterface.java` | Swing UI for both tabs, live theme toggling, and event handling         |
+| `PasswordGenerator.java` | SecureRandom pool-based generation and zxcvbn4j strength evaluation |
 
-## Known Limitations
+## Planned
 
-I'm documenting these on purpose, since spotting flaws in your own code is part of learning.
+- [ ] Replace the text length input with a JSlider
+- [ ] Replace the copy confirmation popup with an inline "Copied!" button state
+- [ ] Live password strength checking as you type on the Check tab
+- [ ] Persist theme preference between sessions
+- [ ] Mask the password field on the Check tab (with a show/hide toggle)
+- [ ] Optional breached-password check using the Have I Been Pwned API
 
-- **Not cryptographically secure.** Passwords are generated with `Math.random()`, which is predictable. A real generator should use `java.security.SecureRandom`. Don't use this app for passwords you actually rely on.
-- **The strength check is rule-based.** It only checks length (8-32 characters) and whether the selected character types are present. That means common passwords like `Password1!` can rate as "Strong," while a long passphrase can rate as "Weak."
-- **Length is off when options are selected.** The app adds one guaranteed uppercase letter, number, and special character on top of the requested length, so the result can be a few characters longer than requested.
-- **Guaranteed characters appear at the start** of the password instead of being shuffled in.
-- **Input handling is minimal.** An invalid length shows an error but doesn't stop generation.
-## Roadmap
-
-- [ ] Switch to `SecureRandom` and shuffle the final password
-- [ ] Fix the length calculation
-- [ ] Replace the rule-based checker with an entropy-based estimator such as [zxcvbn](https://github.com/dropbox/zxcvbn)
-- [ ] Optional breached-password check using the Have I Been Pwned range API
-- [ ] Mask the password field on the Check tab
 ## What I Learned
 
 - Structuring a Java project into UI and logic classes
 - Building a tabbed Swing interface with event handling and custom styling
+- Using SecureRandom and zxcvbn4j for cryptographic generation and realistic strength estimation
 - Working with the system clipboard
-- Packaging an executable JAR
-- Why "looks random" and "is secure" are different things
+- Packaging an executable JAR and a self-contained Windows .exe with jpackage
