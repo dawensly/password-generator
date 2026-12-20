@@ -4,6 +4,7 @@ documentation/* linguist-documentation
 # Ignore generated HTML and JS files (like Javadoc) in language stats
 *.html linguist-detectable=false
 *.js linguist-detectable=false
+*.css linguist-detectable=false
 
 # Normalize line endings across OSes
 * text=auto
